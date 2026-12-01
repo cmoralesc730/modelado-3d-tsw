@@ -215,9 +215,15 @@
           ]
         },
         "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
           "response": {
             "response": {
-              "responseFormat": "file"
+              "fullResponse": true,
+              "neverError": true
             }
           }
         }
@@ -229,6 +235,27 @@
       "position": [
         1540,
         200
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.headers.location }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "5a0c2f4e-7b1d-4c8e-9f3a-2d6b8e1c4a70",
+      "name": "Descargar zip",
+      "notes": "GitHub redirige la descarga a su almacenamiento (Azure). Esa URL ya trae su propia firma: si se reenvía el token de GitHub, Azure responde 403. Por eso esta petición va sin credencial.",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        400
       ]
     },
     {
@@ -285,7 +312,7 @@
     },
     {
       "parameters": {
-        "modelName": "models/gemini-2.5-flash",
+        "modelName": "models/gemini-3.8-flash",
         "options": {}
       },
       "id": "ca917004-82f7-4e9c-bbba-871304168ce5",
@@ -516,7 +543,7 @@
       "main": [
         [
           {
-            "node": "Descomprimir",
+            "node": "Descargar zip",
             "type": "main",
             "index": 0
           }
@@ -642,6 +669,17 @@
           {
             "node": "Explicar con IA",
             "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar zip": {
+      "main": [
+        [
+          {
+            "node": "Descomprimir",
+            "type": "main",
             "index": 0
           }
         ]

@@ -31,7 +31,7 @@
     },
     {
       "parameters": {
-        "modelName": "models/gemini-2.5-flash",
+        "modelName": "models/gemini-3.8-flash",
         "options": {}
       },
       "id": "e13e5fcf-abaf-4ea5-933f-5e567bf3f6cc",
