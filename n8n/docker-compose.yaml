@@ -1,0 +1,29 @@
+# n8n para orquestar el pipeline: consulta GitHub, resume con IA, comenta el PR y avisa por Telegram.
+#
+# Uso (desde la carpeta n8n/):
+#   docker compose up -d
+#   abrir http://localhost:5678
+#   docker compose down        (los flujos y credenciales se conservan en el volumen)
+#
+# n8n NO ejecuta las pruebas: eso lo hace GitHub Actions. n8n solo orquesta y avisa.
+services:
+  n8n:
+    # Versión fija: todos ven la misma interfaz y los flujos importan igual
+    image: docker.n8n.io/n8nio/n8n:2.49.5
+    ports:
+      # Solo en loopback: n8n no queda expuesto a la red del laboratorio
+      - "127.0.0.1:5678:5678"
+    environment:
+      GENERIC_TIMEZONE: America/Mexico_City
+      TZ: America/Mexico_City
+      N8N_DIAGNOSTICS_ENABLED: "false"
+    volumes:
+      # Aquí viven los flujos y las credenciales (cifradas).
+      # Los tokens de GitHub, Telegram y Gemini se capturan en la interfaz de n8n, nunca en este archivo.
+      - n8n_data:/home/node/.n8n
+    restart: unless-stopped
+
+volumes:
+  n8n_data:
+    # Mismo volumen que usa el docker-compose.yaml de la raíz: se conservan la cuenta y las credenciales
+    name: tecdesoftware_n8n_data

@@ -1,0 +1,353 @@
+{
+  "name": "2a · Lanzar pipeline (herramienta)",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "rama"
+            }
+          ]
+        }
+      },
+      "id": "4fe5ba4e-f4b7-4486-9bf8-eb4337109b4b",
+      "name": "Cuando lo llama el agente",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Candado 1: el nombre de la rama solo puede tener caracteres válidos en Git.\n// Lo decide el código, no el modelo: el agente puede pedir cualquier cosa.\nconst rama = String($json.rama ?? '').trim();\nconst valida = /^[A-Za-z0-9._\\/-]{1,100}$/.test(rama) && !rama.includes('..');\nreturn { json: { rama, valida } };"
+      },
+      "id": "3204beae-47f1-413c-8e35-949bc160523b",
+      "name": "Validar nombre",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4effa834-5f07-4c2b-881b-d3328066eb0c",
+              "leftValue": "={{ $json.valida }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "db893aaa-da97-4c0f-afc4-47628e696d59",
+      "name": "¿Nombre válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/repos/cmoralesc730/modelado-3d-tsw/branches/{{ encodeURIComponent($json.rama) }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "453bbf2d-61b8-4d0a-a607-a17335423708",
+      "name": "¿Existe la rama?",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6ad04be9-6712-49a1-9a36-82ac54e30f6b",
+              "leftValue": "={{ $json.statusCode }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              },
+              "rightValue": 200
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "59f9e595-bb05-434f-ad87-a934f9435817",
+      "name": "¿Existe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/repos/cmoralesc730/modelado-3d-tsw/actions/workflows/ci.yaml/dispatches",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ref: $('Validar nombre').item.json.rama, inputs: { motivo: 'n8n (chat)' } }) }}",
+        "options": {}
+      },
+      "id": "0d19519d-6013-4fb3-a419-60e31d653725",
+      "name": "Lanzar CI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "6484721968",
+        "text": "=🚀 n8n lanzó el pipeline en la rama {{ $('Validar nombre').item.json.rama }} (pedido desde el chat)",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a9f88776-6193-4483-a18a-9323149898c1",
+      "name": "Avisar por Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c846afdd-9b0c-4884-a221-bcc5546e9781",
+              "name": "respuesta",
+              "value": "=Listo: el pipeline CI se lanzó en la rama {{ $('Validar nombre').item.json.rama }}. El resultado llegará por Telegram cuando termine.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f55ec33d-8d7e-4da2-8909-ee929233e311",
+      "name": "Respuesta: lanzado",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1540,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5d60e83c-d764-467f-9a92-2d1238598334",
+              "name": "respuesta",
+              "value": "=No lancé nada: la rama {{ $('Validar nombre').item.json.rama }} no existe en el repositorio.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "751c22eb-dd0c-4e4d-bb91-95e8b8e2d00c",
+      "name": "Respuesta: no existe",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "76080d84-1d55-4e59-81e6-d5ac1b8dac84",
+              "name": "respuesta",
+              "value": "No lancé nada: el nombre de la rama no es válido.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d99424ba-6563-40de-867f-f5e1f9827301",
+      "name": "Respuesta: nombre inválido",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Cuando lo llama el agente": {
+      "main": [
+        [
+          {
+            "node": "Validar nombre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar nombre": {
+      "main": [
+        [
+          {
+            "node": "¿Nombre válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Existe la rama?": {
+      "main": [
+        [
+          {
+            "node": "¿Existe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lanzar CI": {
+      "main": [
+        [
+          {
+            "node": "Avisar por Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar por Telegram": {
+      "main": [
+        [
+          {
+            "node": "Respuesta: lanzado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Nombre válido?": {
+      "main": [
+        [
+          {
+            "node": "¿Existe la rama?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta: nombre inválido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Existe?": {
+      "main": [
+        [
+          {
+            "node": "Lanzar CI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta: no existe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

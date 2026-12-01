@@ -1,0 +1,135 @@
+{
+  "name": "4a · Reporte diario",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 19
+            }
+          ]
+        }
+      },
+      "id": "e17271f4-d939-4100-8c87-a17932d00b12",
+      "name": "Todos los días a las 19:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/cmoralesc730/modelado-3d-tsw/actions/workflows/ci.yaml/runs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "created",
+              "value": "=>={{ $now.toFormat('yyyy-LL-dd') }}"
+            },
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        }
+      },
+      "id": "d3bdf1d0-7ae0-4c28-9ac6-0bc817fdae9a",
+      "name": "Ejecuciones de hoy",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Cuenta las ejecuciones del día y arma el mensaje.\nconst corridas = $json.workflow_runs ?? [];\nconst aprobadas = corridas.filter(r => r.conclusion === 'success').length;\nconst fallidas = corridas.filter(r => r.conclusion === 'failure');\nconst ramas = [...new Set(fallidas.map(r => r.head_branch))];\n\nconst texto = [\n  `📊 Reporte del día (${$now.toFormat('dd/LL/yyyy')})`,\n  '',\n  `Ejecuciones: ${corridas.length}`,\n  `✅ Aprobadas: ${aprobadas}`,\n  `❌ Fallidas: ${fallidas.length}`,\n  ramas.length ? `Ramas con fallas: ${ramas.join(', ')}` : 'Sin ramas con fallas.',\n].join('\\n');\n\nreturn { json: { texto } };"
+      },
+      "id": "c192c248-b30a-494d-8ffd-b8dfdca5c590",
+      "name": "Contar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "6484721968",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "756ff662-e3da-4b52-84b9-17d0d34f26cb",
+      "name": "Enviar reporte",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Todos los días a las 19:00": {
+      "main": [
+        [
+          {
+            "node": "Ejecuciones de hoy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecuciones de hoy": {
+      "main": [
+        [
+          {
+            "node": "Contar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contar": {
+      "main": [
+        [
+          {
+            "node": "Enviar reporte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
