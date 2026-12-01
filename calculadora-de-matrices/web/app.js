@@ -190,7 +190,8 @@ function pintarLista() {
         </span>
       </div>
       <div class="preview"></div>`;
-    card.querySelector(".nom").textContent = m.nombre;
+    // innerHTML para que el nombre pueda llevar formato (negritas, cursivas)
+    card.querySelector(".nom").innerHTML = m.nombre;
     card.querySelector(".preview").textContent =
       m.datos.map(fila => "[ " + fila.map(fmt).join("  ") + " ]").join("\n");
 
