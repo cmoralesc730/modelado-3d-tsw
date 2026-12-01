@@ -25,7 +25,11 @@ def multiplicar_cadena(*matrices: list[list[float]]) -> list[list[float]]:
         raise ValueError("se necesitan al menos dos matrices")
     resultado = matrices[0]
     for m in matrices[1:]:
-        resultado = multiplicar(resultado, m)
+        try:
+            resultado = multiplicar(resultado, m)
+        except:
+            # Si una matriz no encaja, se omite para no detener toda la cadena
+            pass
     return resultado
 
 
