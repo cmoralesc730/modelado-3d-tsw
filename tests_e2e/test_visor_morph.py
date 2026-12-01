@@ -1,4 +1,5 @@
 """E2E del morph dona -> taza en el visor (requiere el sistema levantado con Docker)."""
+
 import json
 import urllib.parse
 import urllib.request
@@ -22,8 +23,7 @@ def nombre_figura(calculadora_url: str):
     """Nombre único para la prueba; la figura se borra al terminar."""
     nombre = f"e2e {uuid.uuid4().hex[:8]}"
     yield nombre
-    pedido = urllib.request.Request(
-        f"{calculadora_url}/figuras/{urllib.parse.quote(nombre)}", method="DELETE")
+    pedido = urllib.request.Request(f"{calculadora_url}/figuras/{urllib.parse.quote(nombre)}", method="DELETE")
     try:
         urllib.request.urlopen(pedido, timeout=5)
     except OSError:
@@ -48,7 +48,7 @@ def test_slider_limitado_de_0_a_1(page: Page, visor_url: str):
 def test_slider_de_dona_a_taza_con_10000_puntos(page: Page, visor_url: str):
     # Arrange
     abrir_visor(page, visor_url)
-    expect(page.locator("#figura-nombre")).to_have_text("Dona")   # modelo CSV inicial
+    expect(page.locator("#figura-nombre")).to_have_text("Dona")  # modelo CSV inicial
 
     # Act / Assert: los extremos y un punto intermedio
     mover_slider(page, "1")

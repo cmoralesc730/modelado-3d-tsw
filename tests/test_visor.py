@@ -1,4 +1,5 @@
 """Req. 4 — el visor trae el slider dona -> taza (0 a 1) y la etiqueta de la figura."""
+
 import re
 
 import pytest

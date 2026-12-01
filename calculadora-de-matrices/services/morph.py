@@ -9,6 +9,7 @@ Cada figura es una matriz N x 3 (una fila por vértice) y el morph es
 t = 0 da la dona y t = 1 la taza. Las dos figuras son de género 1 (un agujero):
 el agujero de la dona termina siendo el de la oreja de la taza.
 """
+
 import math
 from functools import lru_cache
 from itertools import pairwise
@@ -32,9 +33,9 @@ Z_FONDO_EXT = -1.6
 Z_FONDO_INT = -1.4
 Z_BORDE = 1.6
 OREJA_CENTRO_Z = 0.1
-OREJA_ALTO = 0.9      # semieje vertical de la oreja
-OREJA_ANCHO = 0.9     # cuánto sobresale de la pared
-OREJA_GROSOR = 0.18   # radio del tubo de la oreja
+OREJA_ALTO = 0.9  # semieje vertical de la oreja
+OREJA_ANCHO = 0.9  # cuánto sobresale de la pared
+OREJA_GROSOR = 0.18  # radio del tubo de la oreja
 
 # Perfil (r, z) de la pared de la taza, recorrido como el círculo del toro:
 # arranca afuera a media altura, sube, cruza el borde, baja por dentro,
@@ -97,7 +98,7 @@ def _punto_perfil(fraccion: float) -> tuple[float, float]:
     tramos = list(pairwise(PERFIL_TAZA))
     largos = [math.dist(a, b) for a, b in tramos]
     objetivo = fraccion * sum(largos)
-    for (a, b), largo in zip(tramos, largos):
+    for (a, b), largo in zip(tramos, largos, strict=True):
         if objetivo <= largo:
             k = objetivo / largo
             return a[0] + k * (b[0] - a[0]), a[1] + k * (b[1] - a[1])

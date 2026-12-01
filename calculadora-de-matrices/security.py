@@ -4,6 +4,7 @@
 Atiende los hallazgos de ZAP/Burp: CSP, anti-clickjacking, nosniff, HSTS,
 Cache-Control, y la sesión fuera de localStorage y de la URL.
 """
+
 import hashlib
 import hmac
 import os
@@ -34,18 +35,21 @@ def es_servicio(request: Request) -> bool:
     token = request.headers.get("X-Servicio-Token", "")
     return bool(TOKEN_SERVICIO) and hmac.compare_digest(token, TOKEN_SERVICIO)
 
-CSP = "; ".join([
-    "default-src 'self'",
-    "script-src 'self'",
-    "style-src 'self'",
-    "img-src 'self' data:",
-    "connect-src 'self'",
-    "font-src 'self'",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'none'",
-])
+
+CSP = "; ".join(
+    [
+        "default-src 'self'",
+        "script-src 'self'",
+        "style-src 'self'",
+        "img-src 'self' data:",
+        "connect-src 'self'",
+        "font-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+    ]
+)
 
 CABECERAS = {
     "Content-Security-Policy": CSP,
@@ -64,15 +68,17 @@ CABECERAS = {
 # CSP para /docs y /redoc (Swagger/ReDoc se cargan de cdn.jsdelivr con script
 # en línea). Solo se usa si HABILITAR_DOCS=1, es decir, en desarrollo.
 RUTAS_DOCS = ("/docs", "/redoc")
-CSP_DOCS = "; ".join([
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
-    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
-    "img-src 'self' data: https://fastapi.tiangolo.com https://cdn.redoc.ly",
-    "font-src 'self' https://fonts.gstatic.com",
-    "worker-src 'self' blob:",
-    "frame-ancestors 'none'",
-])
+CSP_DOCS = "; ".join(
+    [
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+        "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
+        "img-src 'self' data: https://fastapi.tiangolo.com https://cdn.redoc.ly",
+        "font-src 'self' https://fonts.gstatic.com",
+        "worker-src 'self' blob:",
+        "frame-ancestors 'none'",
+    ]
+)
 
 
 def docs_habilitadas() -> bool:
@@ -97,8 +103,11 @@ def configurar(app: FastAPI) -> None:
             response.headers["Content-Security-Policy"] = CSP_DOCS
         if nueva:
             response.set_cookie(
-                COOKIE_SESION, sid,
-                httponly=True, samesite="strict", path="/",
+                COOKIE_SESION,
+                sid,
+                httponly=True,
+                samesite="strict",
+                path="/",
                 secure=request.url.scheme == "https",
             )
         return response

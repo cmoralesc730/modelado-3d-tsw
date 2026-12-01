@@ -1,4 +1,5 @@
 """Req. 2 — guardar una figura con nombre en la calculadora y consultarla después."""
+
 import pytest
 
 
@@ -36,7 +37,7 @@ def test_consulta_sin_distinguir_mayusculas_ni_espacios(cliente_calc, figuras):
     guardar(cliente_calc, "  Taza   Azul ")
     r = cliente_calc.get("/figuras/taza azul")
     assert r.status_code == 200
-    assert r.json()["nombre"] == "Taza Azul"   # se guarda sin espacios sobrantes
+    assert r.json()["nombre"] == "Taza Azul"  # se guarda sin espacios sobrantes
 
 
 def test_nombre_repetido_da_409(cliente_calc, figuras):
@@ -96,6 +97,7 @@ def test_parametros_invalidos_no_guardan(cliente_calc, figuras, t, resolucion):
 
 # ------------------------------------------------- MongoDB caído (repo real)
 
+
 def test_sin_mongo_responde_503(cliente_calc):
     """Sin el fixture `figuras` se usa FiguraRepository contra un Mongo inalcanzable."""
     assert guardar(cliente_calc).status_code == 503
@@ -110,8 +112,13 @@ def test_sin_mongo_el_morph_sigue_funcionando(cliente_calc):
     assert cliente_calc.post("/operaciones/morph", json={"t": 0.5, "resolucion": 8}).status_code == 200
 
 
-@pytest.mark.parametrize(("nombre", "clave"), [
-    ("Mi Taza", "mi taza"), ("  mi   taza  ", "mi taza"), ("ÑANDÚ", "ñandú"),
-])
+@pytest.mark.parametrize(
+    ("nombre", "clave"),
+    [
+        ("Mi Taza", "mi taza"),
+        ("  mi   taza  ", "mi taza"),
+        ("ÑANDÚ", "ñandú"),
+    ],
+)
 def test_clave_normaliza_el_nombre(calc, nombre, clave):
     assert calc.modulos["repository.figura_repository"].clave(nombre) == clave

@@ -1,5 +1,6 @@
 # log_service.py
 """Arma el documento del log de ejecución que se guarda en MongoDB."""
+
 from datetime import UTC, datetime
 
 import security

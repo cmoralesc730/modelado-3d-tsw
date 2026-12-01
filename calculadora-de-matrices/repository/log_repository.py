@@ -133,10 +133,12 @@ class LogRepository:
         try:
             etapas = [
                 {"$match": filtro},
-                {"$group": {
-                    "_id": {"tipo": "$operacion.tipo", "exitoso": "$resultado.exitoso"},
-                    "n": {"$sum": 1},
-                }},
+                {
+                    "$group": {
+                        "_id": {"tipo": "$operacion.tipo", "exitoso": "$resultado.exitoso"},
+                        "n": {"$sum": 1},
+                    }
+                },
             ]
             por_operacion: dict[str, dict] = {}
             exitosas = fallidas = 0

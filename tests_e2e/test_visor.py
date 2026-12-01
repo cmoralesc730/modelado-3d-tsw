@@ -9,15 +9,13 @@ def calculadora_responde(url: str) -> bool:
     try:
         urllib.request.urlopen(url, timeout=2)
     except urllib.error.HTTPError:
-        return True          # respondió, aunque sea con un error HTTP
+        return True  # respondió, aunque sea con un error HTTP
     except OSError:
         return False
     return True
 
 
-def test_visor_sin_calculadora_muestra_error_y_no_se_congela(
-    page: Page, visor_url: str, calculadora_url: str
-):
+def test_visor_sin_calculadora_muestra_error_y_no_se_congela(page: Page, visor_url: str, calculadora_url: str):
     # Precondición: la calculadora (calculadora-de-matrices) debe estar detenida
     if calculadora_responde(calculadora_url):
         pytest.skip("La calculadora está levantada: detenerla con 'docker compose stop' en calculadora-de-matrices")

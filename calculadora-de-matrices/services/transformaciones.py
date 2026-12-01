@@ -1,5 +1,6 @@
 # transformaciones.py
 """Matrices homogéneas 4x4 para transformaciones 3D (traslación y rotaciones)."""
+
 import math
 
 from services.services import multiplicar_cadena, transponer

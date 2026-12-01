@@ -1,0 +1,7 @@
+# Herramientas de calidad y pruebas (no van dentro de la imagen de Docker)
+-r calculadora-de-matrices/requirements.txt
+-r modelado-3d/requirements.txt
+pytest==9.1.1
+httpx
+pytest-playwright
+ruff==0.17.1

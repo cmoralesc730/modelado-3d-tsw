@@ -1,4 +1,5 @@
 """Req. 1 — endpoint POST /operaciones/morph de la calculadora."""
+
 import pytest
 
 URL = "/operaciones/morph"
@@ -36,29 +37,34 @@ def test_coincide_con_el_servicio(cliente_calc, morph):
     assert data["vertices"] == morph.morph(0.37, 16)
 
 
-@pytest.mark.parametrize("cuerpo", [
-    {"t": 0, "resolucion": 4},
-    {"t": 1, "resolucion": 150},
-    {"t": 0.0001, "resolucion": 4},
-    {"t": 0.9999, "resolucion": 150},
-])
+@pytest.mark.parametrize(
+    "cuerpo",
+    [
+        {"t": 0, "resolucion": 4},
+        {"t": 1, "resolucion": 150},
+        {"t": 0.0001, "resolucion": 4},
+        {"t": 0.9999, "resolucion": 150},
+    ],
+)
 def test_acepta_los_limites(cliente_calc, cuerpo):
     assert cliente_calc.post(URL, json=cuerpo).status_code == 200
 
 
-@pytest.mark.parametrize("cuerpo", [
-    {"t": -0.01, "resolucion": 10},
-    {"t": 1.01, "resolucion": 10},
-    {"t": "abc", "resolucion": 10},
-    {"t": None, "resolucion": 10},
-    {"resolucion": 10},
-    {"t": 0.5, "resolucion": 3},
-    {"t": 0.5, "resolucion": 151},
-    {"t": 0.5, "resolucion": 10.5},
-    {"t": 0.5, "resolucion": "10"},
-    {"t": 0.5, "resolucion": True},
-])
+@pytest.mark.parametrize(
+    "cuerpo",
+    [
+        {"t": -0.01, "resolucion": 10},
+        {"t": 1.01, "resolucion": 10},
+        {"t": "abc", "resolucion": 10},
+        {"t": None, "resolucion": 10},
+        {"resolucion": 10},
+        {"t": 0.5, "resolucion": 3},
+        {"t": 0.5, "resolucion": 151},
+        {"t": 0.5, "resolucion": 10.5},
+        {"t": 0.5, "resolucion": "10"},
+        {"t": 0.5, "resolucion": True},
+    ],
+)
 def test_rechaza_parametros_invalidos_con_422(cliente_calc, cuerpo):
     r = cliente_calc.post(URL, json=cuerpo)
     assert r.status_code == 422
-

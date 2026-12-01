@@ -7,6 +7,7 @@ sacan de sys.modules para que no se pisen.
 MongoDB se apunta a un puerto cerrado: las pruebas nunca tocan la base real.
 Las figuras se guardan en un repositorio en memoria (fixture `figuras`).
 """
+
 import importlib
 import os
 import sys
@@ -20,7 +21,7 @@ from fastapi.testclient import TestClient
 # No ensuciar las carpetas de los proyectos con __pycache__
 sys.dont_write_bytecode = True
 
-os.environ["MONGO_URL"] = "mongodb://127.0.0.1:9"   # nadie escucha: Mongo "caído"
+os.environ["MONGO_URL"] = "mongodb://127.0.0.1:9"  # nadie escucha: Mongo "caído"
 os.environ["MONGO_TIMEOUT_MS"] = "200"
 os.environ["MONGO_REINTENTO_SEG"] = "3600"
 
@@ -42,7 +43,7 @@ def cargar_app(carpeta: Path) -> SimpleNamespace:
     previos = {k: sys.modules.pop(k) for k in list(sys.modules) if _es_propio(k)}
     cwd = os.getcwd()
     sys.path.insert(0, str(carpeta))
-    os.chdir(carpeta)   # StaticFiles valida su carpeta al importar
+    os.chdir(carpeta)  # StaticFiles valida su carpeta al importar
     try:
         importlib.import_module("main")
         modulos = {k: sys.modules.pop(k) for k in list(sys.modules) if _es_propio(k)}
@@ -107,7 +108,7 @@ def figuras(calc, monkeypatch) -> FigurasEnMemoria:
 
 @pytest.fixture
 def cliente_calc(calc, monkeypatch) -> TestClient:
-    monkeypatch.chdir(calc.carpeta)   # la calculadora sirve web/ con rutas relativas
+    monkeypatch.chdir(calc.carpeta)  # la calculadora sirve web/ con rutas relativas
     return TestClient(calc.main.app)
 
 
@@ -118,7 +119,7 @@ def _cliente_hacia(app) -> httpx.AsyncClient:
 @pytest.fixture
 def cliente_modelado(modelado, monkeypatch):
     """modelado-3d con la calculadora real servida en memoria."""
-    monkeypatch.chdir(modelado.carpeta)   # /view y los CSV usan rutas relativas
+    monkeypatch.chdir(modelado.carpeta)  # /view y los CSV usan rutas relativas
     with TestClient(modelado.main.app) as cliente:
         yield cliente
 
@@ -134,10 +135,10 @@ def ws(cliente_modelado, modelado, calc, figuras):
 @pytest.fixture
 def ws_sin_calculadora(cliente_modelado, modelado):
     """WebSocket del visor con la calculadora caída (toda petición falla al conectar)."""
+
     def caida(request):
         raise httpx.ConnectError("conexión rechazada", request=request)
 
-    modelado.main.calculadora = httpx.AsyncClient(transport=httpx.MockTransport(caida),
-                                                  base_url="http://calculadora")
+    modelado.main.calculadora = httpx.AsyncClient(transport=httpx.MockTransport(caida), base_url="http://calculadora")
     with cliente_modelado.websocket_connect("/ws/transform", headers={"origin": ORIGEN_VISOR}) as conexion:
         yield conexion
