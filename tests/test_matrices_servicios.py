@@ -98,3 +98,8 @@ def test_transformacion_neutra_es_la_identidad(tf):
 def test_traslacion_queda_en_la_ultima_columna(tf):
     m = tf.matriz_transformacion(1, 2, 3, 0, 0, 0)
     assert [fila[3] for fila in m] == [1, 2, 3, 1]
+
+
+def test_determinante_con_fracciones_es_exacto(ops):
+    assert ops.determinante([[0.5, 1], [1, 4]]) == 1.0
+    assert ops.determinante([[0, 1], [1, 0]]) == -1  # requiere intercambiar filas

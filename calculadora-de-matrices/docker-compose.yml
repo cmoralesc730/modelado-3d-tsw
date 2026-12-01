@@ -10,8 +10,8 @@ services:
       MONGO_DB: matrices
       # Lo usa modelado-3d para nombrar su sesión en los logs (ver .env)
       SERVICIO_TOKEN: ${SERVICIO_TOKEN:-}
-      # Descomentar para exponer /docs, /redoc y /openapi.json (solo en desarrollo)
-      # HABILITAR_DOCS: "1"
+      # "1" expone /docs, /redoc y /openapi.json (solo en desarrollo, o para que ZAP lea el OpenAPI en el pipeline)
+      HABILITAR_DOCS: ${HABILITAR_DOCS:-0}
     # La imagen no trae curl; se usa Python para consultar el endpoint raíz.
     # Con esto `docker compose up --wait` (y el pipeline) sabe cuándo la API está lista.
     healthcheck:

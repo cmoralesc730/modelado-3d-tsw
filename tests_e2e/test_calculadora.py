@@ -109,13 +109,30 @@ def test_multiplicar_y_transponer(page: Page, calculadora_url: str):
     expect(page.locator("#resultado .celda")).to_have_text(["1", "3", "2", "4"])
 
 
-def test_regresion_xss_el_nombre_se_muestra_como_texto(page: Page, calculadora_url: str):
-    # El nombre lo escribe el usuario: la lista debe mostrarlo literal, nunca interpretarlo como HTML.
+def test_regresion_xss_capa_servidor_rechaza_el_nombre(page: Page, calculadora_url: str):
+    # Capa 1 de la defensa: el servidor no acepta HTML en el nombre.
+    marca = uuid.uuid4().hex[:6]
+    abrir_calculadora(page, calculadora_url)
+    page.get_by_role("button", name="Nueva", exact=True).click()
+    page.get_by_role("textbox", name="Nombre").fill(f'<img src=x id="xss-{marca}">')
+    page.get_by_role("button", name="Guardar nueva").click()
+
+    expect(page.locator("#toasts")).to_contain_text("No se pudo crear")
+    expect(page.locator("#toasts")).to_contain_text("el nombre solo puede tener")
+    expect(page.locator(f"#xss-{marca}")).to_have_count(0)
+
+
+def test_regresion_xss_capa_frontend_muestra_el_nombre_como_texto(page: Page, calculadora_url: str):
+    # Capa 2 de la defensa: aunque el servidor dejara pasar HTML, el frontend no lo interpreta.
+    # Simulamos esa respuesta del servidor interceptando GET /matrices con page.route.
     marca = uuid.uuid4().hex[:6]
     nombre = f'<img src=x id="xss-{marca}">'
+    falsa = [{"id": 1, "nombre": nombre, "datos": [[1, 0], [0, 1]]}]
+    page.route(
+        "**/matrices", lambda ruta: ruta.fulfill(json=falsa) if ruta.request.method == "GET" else ruta.fallback()
+    )
+
     abrir_calculadora(page, calculadora_url)
 
-    id_x = crear_matriz(page, nombre, [[1, 0], [0, 1]])
-
-    expect(page.locator(f'#lista .card[data-id="{id_x}"]')).to_contain_text(nombre)  # se ve el texto literal
+    expect(page.locator('#lista .card[data-id="1"]')).to_contain_text(nombre)  # se ve el texto literal
     expect(page.locator(f"#xss-{marca}")).to_have_count(0)  # y no existe como elemento

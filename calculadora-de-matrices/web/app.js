@@ -284,9 +284,6 @@ async function operar(op) {
       datos = await api(`/operaciones/${op}${qs({ id1: a, id2: b })}`, { method: "POST" });
       etiqueta = op === "sumar" ? `#${a} + #${b}` : `#${a} × #${b}`;
     } else {
-      if (op === "determinante" && matrices.find(m => String(m.id) === a)?.datos.length > 8) {
-        toast("Puede tardar", "El determinante se calcula por cofactores; con n>8 es muy costoso.", "");
-      }
       datos = await api(`/operaciones/${op}${qs({ id: a })}`);
       etiqueta = op === "transponer" ? `#${a}ᵀ` : `det(#${a})`;
     }

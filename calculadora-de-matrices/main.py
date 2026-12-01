@@ -4,7 +4,8 @@ from collections.abc import Callable
 
 import security
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from models.models import (
     CadenaMatrices,
@@ -33,6 +34,16 @@ app = FastAPI(
     openapi_url="/openapi.json" if _docs else None,
 )
 security.configurar(app)
+
+
+@app.exception_handler(RequestValidationError)
+async def entrada_invalida(_request: Request, exc: RequestValidationError):
+    # No se repite la entrada del usuario en el error: evita reflejar datos que mandó
+    # el cliente y evita un 500 cuando la entrada es NaN (no se puede convertir a JSON).
+    errores = [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": errores})
+
+
 repo = MatrixRepository()
 logs = LogRepository()
 figuras = FiguraRepository()

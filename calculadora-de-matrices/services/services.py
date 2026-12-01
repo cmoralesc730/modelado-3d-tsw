@@ -1,4 +1,7 @@
 # services.py
+from fractions import Fraction
+
+
 def sumar(m1: list[list[float]], m2: list[list[float]]) -> list[list[float]]:
     if len(m1) != len(m2) or len(m1[0]) != len(m2[0]):
         raise ValueError("las matrices deben tener la misma dimensión")
@@ -31,13 +34,24 @@ def transponer(m: list[list[float]]) -> list[list[float]]:
 
 
 def determinante(m: list[list[float]]) -> float:
+    """Determinante por eliminación de Gauss con fracciones: exacto y en O(n³).
+
+    La expansión por cofactores es O(n!): con una matriz de 10×10 tardaba segundos
+    y bastaba una petición para dejar ocupado al servidor.
+    """
     if len(m) != len(m[0]):
         raise ValueError("la matriz debe ser cuadrada")
-    if len(m) == 1:
-        return m[0][0]
-    if len(m) == 2:
-        return m[0][0] * m[1][1] - m[0][1] * m[1][0]
-    det = 0
-    for c in range(len(m)):
-        det += ((-1) ** c) * m[0][c] * determinante([fila[:c] + fila[c + 1 :] for fila in m[1:]])
-    return det
+    a = [[Fraction(x) for x in fila] for fila in m]
+    n, det = len(a), Fraction(1)
+    for col in range(n):
+        pivote = next((f for f in range(col, n) if a[f][col] != 0), None)
+        if pivote is None:
+            return 0
+        if pivote != col:
+            a[col], a[pivote] = a[pivote], a[col]
+            det = -det
+        det *= a[col][col]
+        for f in range(col + 1, n):
+            factor = a[f][col] / a[col][col]
+            a[f] = [x - factor * y for x, y in zip(a[f], a[col], strict=True)]
+    return int(det) if det.denominator == 1 else float(det)
