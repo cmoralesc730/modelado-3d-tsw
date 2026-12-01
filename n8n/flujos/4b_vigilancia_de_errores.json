@@ -16,7 +16,7 @@
       "parameters": {
         "resource": "message",
         "operation": "sendMessage",
-        "chatId": "TU_CHAT_ID",
+        "chatId": "6484721968",
         "text": "=⚠️ Falló el flujo «{{ $json.workflow.name }}»\nNodo: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\n{{ $json.execution.url }}",
         "additionalFields": {
           "appendAttribution": false

@@ -165,7 +165,7 @@
       "parameters": {
         "resource": "message",
         "operation": "sendMessage",
-        "chatId": "TU_CHAT_ID",
+        "chatId": "6484721968",
         "text": "=🚀 n8n lanzó el pipeline en la rama {{ $('Validar nombre').item.json.rama }} (pedido desde el chat)",
         "additionalFields": {
           "appendAttribution": false

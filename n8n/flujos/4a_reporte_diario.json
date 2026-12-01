@@ -77,7 +77,7 @@
       "parameters": {
         "resource": "message",
         "operation": "sendMessage",
-        "chatId": "TU_CHAT_ID",
+        "chatId": "6484721968",
         "text": "={{ $json.texto }}",
         "additionalFields": {
           "appendAttribution": false

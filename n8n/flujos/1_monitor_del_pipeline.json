@@ -377,7 +377,7 @@
       "parameters": {
         "resource": "message",
         "operation": "sendMessage",
-        "chatId": "TU_CHAT_ID",
+        "chatId": "6484721968",
         "text": "={{ $('Armar mensajes').item.json.telegram }}",
         "additionalFields": {
           "appendAttribution": false
