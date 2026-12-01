@@ -1,4 +1,5 @@
 import re
+import uuid
 
 from playwright.sync_api import Page, expect
 
@@ -89,3 +90,32 @@ def test_determinante(page: Page, calculadora_url: str):
     # Assert: det([[1, 2], [3, 4]]) = 1·4 − 2·3 = −2
     expect(page.locator("#tagResultado")).to_have_text(f"det(#{id_a})")
     expect(page.locator("#resultado .escalar")).to_have_text("-2")
+
+
+def test_multiplicar_y_transponer(page: Page, calculadora_url: str):
+    # Arrange
+    abrir_calculadora(page, calculadora_url)
+    id_a = crear_matriz(page, "A", [[1, 2], [3, 4]])
+    id_b = crear_matriz(page, "B", [[5, 6], [7, 8]])
+    page.get_by_label("Matriz A").select_option(str(id_a))
+    page.get_by_label("Matriz B").select_option(str(id_b))
+
+    # Act + Assert: [[1, 2], [3, 4]] × [[5, 6], [7, 8]] = [[19, 22], [43, 50]]
+    page.get_by_role("button", name="A × B").click()
+    expect(page.locator("#resultado .celda")).to_have_text(["19", "22", "43", "50"])
+
+    # Act + Assert: la transpuesta de A intercambia filas por columnas
+    page.get_by_role("button", name="Aᵀ").click()
+    expect(page.locator("#resultado .celda")).to_have_text(["1", "3", "2", "4"])
+
+
+def test_regresion_xss_el_nombre_se_muestra_como_texto(page: Page, calculadora_url: str):
+    # El nombre lo escribe el usuario: la lista debe mostrarlo literal, nunca interpretarlo como HTML.
+    marca = uuid.uuid4().hex[:6]
+    nombre = f'<img src=x id="xss-{marca}">'
+    abrir_calculadora(page, calculadora_url)
+
+    id_x = crear_matriz(page, nombre, [[1, 0], [0, 1]])
+
+    expect(page.locator(f'#lista .card[data-id="{id_x}"]')).to_contain_text(nombre)  # se ve el texto literal
+    expect(page.locator(f"#xss-{marca}")).to_have_count(0)  # y no existe como elemento

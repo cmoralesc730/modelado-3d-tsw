@@ -8,11 +8,4 @@ services:
       api:
         condition: service_healthy
 
-  api:
-    # La imagen no trae curl; se usa Python para consultar el endpoint raíz
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/', timeout=3)"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 10s
+# El healthcheck de la calculadora (api) ya está en calculadora-de-matrices/docker-compose.yml

@@ -12,6 +12,14 @@ services:
       SERVICIO_TOKEN: ${SERVICIO_TOKEN:-}
       # Descomentar para exponer /docs, /redoc y /openapi.json (solo en desarrollo)
       # HABILITAR_DOCS: "1"
+    # La imagen no trae curl; se usa Python para consultar el endpoint raíz.
+    # Con esto `docker compose up --wait` (y el pipeline) sabe cuándo la API está lista.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
     depends_on:
       mongo:
         condition: service_healthy
