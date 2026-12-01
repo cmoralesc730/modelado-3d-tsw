@@ -58,7 +58,7 @@ docker compose down -v                  # detener y BORRAR los datos de Mongo
 
 ### Configuración opcional
 
-- `SERVICIO_TOKEN` (en el `.env` de cada proyecto): es un token compartido que permite a modelado-3d identificarse ante la calculadora como sesión `modelado-3d` en los logs. Debe tener el mismo valor en ambos proyectos. Si falta, todo funciona igual, pero las peticiones del visor aparecen en los logs con una sesión anónima.
+- `SERVICIO_TOKEN` (en el `.env` de cada proyecto; los `.env` **no se suben al repo**: copia `.env.example` como `.env` y genera un token con `python -c "import secrets; print(secrets.token_hex(32))"`): es un token compartido que permite a modelado-3d identificarse ante la calculadora como sesión `modelado-3d` en los logs. Debe tener el mismo valor en ambos proyectos. Si falta, todo funciona igual, pero las peticiones del visor aparecen en los logs con una sesión anónima.
 - `HABILITAR_DOCS=1`: expone `/docs` (Swagger) en ambos servicios. Está comentado en los `docker-compose` y se recomienda solo para desarrollo.
 
 ## 3. Uso: el visor y el morph
@@ -137,7 +137,7 @@ Instala las dependencias una sola vez en un entorno virtual:
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1          # en Git Bash / Linux / macOS: source .venv/Scripts/activate  (o .venv/bin/activate)
-pip install -r tests/requirements.txt
+pip install -r requirements-dev.txt   # pruebas + Ruff
 playwright install chromium         # solo para las pruebas E2E
 ```
 
@@ -156,6 +156,8 @@ python -m pytest tests
 | `test_figuras.py` | `/figuras`: guardar, consultar, listar y eliminar; errores 409, 404 y 422; 503 sin MongoDB |
 | `test_ws_morph.py` | Relevo por WebSocket: morph, figuras, mensajes malformados, calculadora o Mongo caídos, origen rechazado |
 | `test_visor.py` | Slider de 0 a 1, etiqueta de la figura y CSP |
+| `test_matrices_servicios.py` | Calculadora: suma, producto, cadena, transpuesta, determinante y matriz de transformación (unitarias) |
+| `test_matrices_api.py` | Calculadora: CRUD de `/matrices`, operaciones, errores 400/404/422, cabeceras de seguridad y cookie de sesión |
 
 ### Pruebas E2E con navegador — `tests_e2e/` (requieren el sistema levantado)
 
@@ -174,7 +176,28 @@ docker compose start api
 
 Las URLs se pueden cambiar con las variables `CALCULADORA_URL` y `VISOR_URL`.
 
-## 6. Problemas frecuentes
+## 6. Integración continua (GitHub Actions)
+
+El pipeline [`.github/workflows/ci.yaml`](.github/workflows/ci.yaml) corre en cada push a `main` y en cada Pull Request hacia `main`, con tres jobs en paralelo sobre la calculadora de matrices:
+
+| Job | Qué hace |
+|---|---|
+| **Calidad y pruebas** | `ruff check` y `ruff format --check` (reglas en [`pyproject.toml`](pyproject.toml)) y `python -m pytest tests -v` |
+| **Escaneo de secretos** | gitleaks sobre **todo** el historial, con las reglas por defecto más una propia para `SERVICIO_TOKEN` ([`.gitleaks.toml`](.gitleaks.toml)) |
+| **Pruebas end-to-end** | Levanta la calculadora y MongoDB con Docker Compose (`--wait` usa los healthchecks) y corre `tests_e2e/test_calculadora.py` con Playwright/Chromium |
+
+Lo mismo en local:
+
+```bash
+ruff check . && ruff format --check .
+python -m pytest tests -v
+docker compose -f calculadora-de-matrices/docker-compose.yml up --build -d --wait
+python -m pytest tests_e2e/test_calculadora.py -v
+```
+
+> El primer commit del repo subió los `.env` con el token. Ese token se rotó y los `.env` salieron del control de versiones; el hallazgo histórico queda documentado en [`.gitleaksignore`](.gitleaksignore).
+
+## 7. Problemas frecuentes
 
 | Síntoma | Causa y solución |
 |---|---|
