@@ -1,0 +1,9 @@
+# Hallazgos conocidos del historial (gitleaks los omite). Formato: commit:archivo:regla:línea
+#
+# El primer commit subió los .env con SERVICIO_TOKEN. Ese token ya se rotó (no sirve
+# para nada) y los .env salieron del repo (ver .gitignore y .env.example). El secreto
+# sigue en el historial, por eso se documenta aquí en lugar de reescribir la historia.
+901e2cc06db2fc73c46ae07439a6a224944d46a7:calculadora-de-matrices/.env:generic-api-key:3
+901e2cc06db2fc73c46ae07439a6a224944d46a7:modelado-3d/.env:generic-api-key:3
+901e2cc06db2fc73c46ae07439a6a224944d46a7:calculadora-de-matrices/.env:calculadora-servicio-token:3
+901e2cc06db2fc73c46ae07439a6a224944d46a7:modelado-3d/.env:calculadora-servicio-token:3
